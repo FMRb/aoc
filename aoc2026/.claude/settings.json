@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(src/bin/**)",
+      "Write(src/bin/**)",
+      "Read(data/*.input)",
+      "Bash(cat data/*.input*)",
+      "Bash(cargo run*)"
+    ]
+  }
+}
