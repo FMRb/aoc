@@ -3,6 +3,12 @@
 [Advent of code](https://adventofcode.com)
 
 
+## 2026
+
+- Programming language: `Rust`
+
+[Aoc2026](./aoc2026/README.md)
+
 ## 2022
 
 - Programming language: `Rust`
