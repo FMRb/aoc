@@ -25,7 +25,7 @@ fn match_sequence(source: &[char], pattern: &str) -> bool {
 }
 
 fn minimum_instructions(
-    sequence: &Vec<char>,
+    sequence: &[char],
     pattern: &str,
     unique_chars: &HashSet<char>,
 ) -> (String, u64) {
@@ -46,7 +46,7 @@ fn minimum_instructions(
             minimum_instructions(sequence, &s, unique_chars)
         })
         .min_by_key(|&(_, r)| r)
-        .unwrap_or_default()
+        .expect("alphabet is never empty")
 }
 
 fn calculate_shortest_instructions(line: &str) -> u64 {
@@ -65,32 +65,58 @@ fn calculate_shortest_instructions(line: &str) -> u64 {
 
     let sequence: Vec<char> = line.chars().collect();
 
-    let (p, r) = minimum_instructions(&sequence, "", &unique_sequence);
-
-    println!("S: {}, P: {}, R: {}", line, p, r);
+    let (_, r) = minimum_instructions(&sequence, "", &unique_sequence);
 
     r
 }
 
 fn part1(input: &str) -> Result<u64> {
-    let mut counter = 0;
-    for l in input.lines() {
-        let i = calculate_shortest_instructions(l);
-        counter += i;
+    Ok(input.lines().map(calculate_shortest_instructions).sum())
+}
+
+fn fits(barcode: &[char], window: usize) -> bool {
+    for col in 0..window {
+        let mut ref_char = '?';
+
+        for &c in barcode.iter().skip(col).step_by(window) {
+            if c != '?' && ref_char == '?' {
+                ref_char = c;
+                continue;
+            }
+
+            match c {
+                '?' => {}
+                x if x == ref_char => {}
+                _ => {
+                    return false;
+                }
+            }
+        }
     }
 
-    Ok(counter)
+    true
 }
 
 fn part2(input: &str) -> Result<u64> {
-    let barcode: String = input.lines().collect();
-    Ok(calculate_shortest_instructions(&barcode))
+    let barcode: Vec<char> = input.lines().flat_map(str::chars).collect();
+
+    let mut window = 2;
+
+    // [0,1,2,3,4,5,6] w=2 [(0,1),(2,3), (4,5), (6)]
+    while window < barcode.len() {
+        if fits(&barcode, window) {
+            break;
+        }
+        window += 1;
+    }
+
+    Ok(window as u64)
 }
 
 fn main() -> Result<()> {
     let input = aoc::read_input(DAY, false)?;
     println!("Part 1: {}", part1(&input)?);
-    // println!("Part 2: {}", part2(&input)?);
+    println!("Part 2: {}", part2(&input)?);
     Ok(())
 }
 
@@ -101,12 +127,12 @@ mod tests {
     #[test]
     fn part1_example() {
         let input = aoc::read_input(DAY, true).unwrap();
-        assert_eq!(part1(&input).unwrap(), 18);
+        assert_eq!(part1(&input).unwrap(), 31);
     }
 
-    // #[test]
-    // fn part2_example() {
-    //     let input = aoc::read_input(DAY, true).unwrap();
-    //     assert_eq!(part2(&input).unwrap(), 16);
-    // }
+    #[test]
+    fn part2_example() {
+        let input = aoc::read_input(DAY, true).unwrap();
+        assert_eq!(part2(&input).unwrap(), 16);
+    }
 }
